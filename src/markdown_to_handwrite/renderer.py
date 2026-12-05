@@ -651,9 +651,10 @@ class ReportRenderer:
         preferred = minimum.copy()
         formula_widths: dict[str, int] = {}
         text_widths: dict[str, float] = {}
-        # Handwriting rasters retain four transparent pixels on each side;
-        # include that footprint so a short header need not wrap by one pixel.
-        ink_slack = max(8, math.ceil(size * 0.15))
+        # Nominal advances exclude both the transparent raster border and
+        # ink that overhangs those advances (font bearings and perturbation).
+        # Budget them independently so the border doesn't consume the reserve.
+        ink_slack = 8 + math.ceil(size * 0.15)
 
         def text_width(text: str) -> float:
             if text not in text_widths:

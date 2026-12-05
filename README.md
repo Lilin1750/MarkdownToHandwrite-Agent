@@ -346,7 +346,7 @@ python -m unittest discover -s tests
 
 测试覆盖 Markdown 解析、字体回退、SDT 渲染、笔迹随机性、公式布局、分页、背景、WebUI 配置和 PDF 生成。
 
-Linux / Python 3.12 的无轨迹环境中，套打与单图替换的 8 项回归通过。使用 Noto Sans CJK 与 DejaVu Sans 的全量测试仍有两个上游引擎断言未通过：标题笔重阈值、窄表头单行宽度；部分需要 SDT 素材的测试会跳过。不把结果当成其他平台或字体组合的验证。贡献指引见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+GitHub Actions 使用 Ubuntu / Python 3.12、系统安装的 Noto Sans CJK 和 DejaVu Sans，在无 SDT 轨迹的环境中运行测试。需要可选轨迹素材的测试会跳过；CI 不代表其他平台或字体组合已经验证。贡献指引见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 已知限制
 

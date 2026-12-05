@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install system fonts for the source-only distribution
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-dejavu-core
+          mkdir -p font
+          ln -s /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc font/1.ttc
+          ln -s /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf font/2.ttf
+          test -r font/1.ttc && test -r font/2.ttf
+      - name: Install project in an isolated environment
+        run: |
+          pipx install uv
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e .
+      - name: Run syntax and regression checks
+        run: |
+          .venv/bin/python -m compileall -q src tests two_column.py transparent_png.py docx_to_answers.py
+          .venv/bin/python -m unittest discover -s tests -v

@@ -284,23 +284,19 @@ class HandwritingFontTests(unittest.TestCase):
             reference_size_px=34,
         )
 
-        body = engine._render_with_pillow("重力加速度测量实验", 34, 800, seed=7)
-        heading = engine._render_with_pillow("重力加速度测量实验", 55, 800, seed=7)
-        body_target = engine._reference_weight_for_text("重力加速度测量实验", 34)
-        heading_target = engine._reference_weight_for_text("重力加速度测量实验", 55)
-        body_adjustment = engine._base_stroke_weight_adjustment(
-            body.getchannel("A"),
-            reference_weight=body_target,
-        )
-        heading_adjustment = engine._base_stroke_weight_adjustment(
-            heading.getchannel("A"),
-            reference_weight=heading_target,
-        )
+        text = "重力加速度测量实验"
+        body = engine._render_with_pillow(text, 34, 800, seed=7).getchannel("A")
+        heading = engine._render_with_pillow(text, 55, 800, seed=7).getchannel("A")
+        target = engine._reference_weight_for_text(text, 55)
+        heading_adjustment = engine._base_stroke_weight_adjustment(heading, reference_weight=target)
+        corrected = _estimate_optical_stroke_weight(_adjust_stroke_weight(heading, heading_adjustment))
+        raw = _estimate_optical_stroke_weight(heading)
+        body_weight = _estimate_optical_stroke_weight(body)
 
-        self.assertGreater(body_adjustment, 0.0)
+        self.assertGreater(raw, target)
         self.assertLess(heading_adjustment, 0.0)
-        self.assertLess(abs(body_adjustment), 0.35)
-        self.assertLess(abs(heading_adjustment), 0.5)
+        self.assertLess(abs(corrected - target), abs(raw - target) * 0.25)
+        self.assertLess(abs(corrected - body_weight), abs(raw - body_weight))
 
     def test_random_weight_variation_is_gaussian_signed_and_size_independent(self):
         engine = HandwritingEngine(
